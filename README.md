@@ -8,6 +8,8 @@ This repository contains a collection of workshops and other hands on content th
 
 # Workshops
 
+- [**Agentic Chatbot**](AgenticChatbot) - This project implements an intelligent chatbot that answers questions about Returns & Refunds policies on Amazon.com across different global regions. You'll learn how to build a Strands agent deployed to AgentCore, create a React.js chat interface deployed to CloudFront, and integrate AI-powered conversational capabilities with multi-region policy retrieval.
+
 - [**Web Application**](https://webapp.serverlessworkshops.io) - This workshop shows you how to build a dynamic, serverless web application. You'll learn how to host static web resources with Amazon S3, how to use Amazon Cognito to manage users and authentication, and how to build a RESTful API for backend processing using Amazon API Gateway, AWS Lambda and Amazon DynamoDB.
 
 - [**Auth**](https://auth.serverlessworkshops.io) - This workshop shows you how to build in security at multiple layers of your application, starting with sign-up and sign-in functionality for your application, how to secure serverless microservices, and how to leverage AWS's identity and access management (IAM) to provide fine-grained access control to your application's users. You'll learn how AWS Amplify integrates with Amazon Cognito, Amazon API Gateway, AWS Lambda, and IAM to provide an integrated authentication and authorization experience.

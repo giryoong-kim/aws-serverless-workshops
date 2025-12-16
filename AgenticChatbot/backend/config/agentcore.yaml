@@ -1,0 +1,219 @@
+# AgentCore Deployment Configuration
+# This file configures the Strands agent for deployment to AgentCore
+
+apiVersion: v1
+kind: StrandsAgent
+
+metadata:
+  name: returns-refunds-agent
+  version: 1.0.0
+  description: Intelligent agent for answering Returns & Refunds questions across Amazon regions
+  author: AWS Serverless Workshops
+  tags:
+    - returns
+    - refunds
+    - customer-service
+    - multi-region
+
+agent:
+  # Agent identification
+  id: returns-refunds-agent
+  type: conversational
+  
+  # Runtime configuration
+  runtime:
+    language: nodejs
+    version: "18.x"
+    memory: 512
+    timeout: 30
+  
+  # Environment variables
+  environment:
+    NODE_ENV: production
+    LOG_LEVEL: info
+    ENABLE_CACHE: "true"
+    CACHE_TTL: "3600"
+    API_RATE_LIMIT: "100"
+    API_RATE_WINDOW: "900000"
+  
+  # Scaling configuration
+  scaling:
+    minInstances: 1
+    maxInstances: 10
+    targetConcurrency: 100
+  
+  # Health check configuration
+  healthCheck:
+    path: /health
+    interval: 30
+    timeout: 5
+    unhealthyThreshold: 3
+    healthyThreshold: 2
+
+capabilities:
+  # Supported regions
+  regions:
+    - US
+    - UK
+    - DE
+    - FR
+    - JP
+    - CA
+    - AU
+  
+  # Intent categories
+  intents:
+    - return_timeframe
+    - return_process
+    - refund_method
+    - return_conditions
+    - shipping_cost
+    - general_inquiry
+  
+  # Feature flags
+  features:
+    multiRegionSupport: true
+    contextAwareResponses: true
+    sessionManagement: true
+    responseCache: true
+    sourceAttribution: true
+
+endpoints:
+  # API endpoints exposed by the agent
+  - path: /api/chat
+    method: POST
+    description: Process user chat messages
+    authentication: api-key
+    rateLimit:
+      requests: 100
+      window: 900
+  
+  - path: /api/info
+    method: GET
+    description: Get agent information
+    authentication: none
+  
+  - path: /api/session/{sessionId}
+    method: GET
+    description: Retrieve session information
+    authentication: api-key
+  
+  - path: /api/session/{sessionId}
+    method: DELETE
+    description: Clear session data
+    authentication: api-key
+  
+  - path: /health
+    method: GET
+    description: Health check endpoint
+    authentication: none
+
+security:
+  # Authentication configuration
+  authentication:
+    type: api-key
+    headerName: X-API-Key
+  
+  # CORS configuration
+  cors:
+    enabled: true
+    origins:
+      - "*"
+    methods:
+      - GET
+      - POST
+      - DELETE
+    headers:
+      - Content-Type
+      - X-API-Key
+  
+  # Input validation
+  validation:
+    maxMessageLength: 1000
+    allowedRegions:
+      - US
+      - UK
+      - DE
+      - FR
+      - JP
+      - CA
+      - AU
+
+monitoring:
+  # Logging configuration
+  logging:
+    level: info
+    format: json
+    destination: cloudwatch
+  
+  # Metrics to collect
+  metrics:
+    - requestCount
+    - responseTime
+    - errorRate
+    - cacheHitRate
+    - sessionCount
+  
+  # Alarms
+  alarms:
+    - name: HighErrorRate
+      metric: errorRate
+      threshold: 5
+      period: 300
+      evaluationPeriods: 2
+    
+    - name: HighResponseTime
+      metric: responseTime
+      threshold: 2000
+      period: 300
+      evaluationPeriods: 2
+
+dependencies:
+  # External dependencies
+  services:
+    - name: policy-retrieval
+      type: http
+      endpoint: https://www.amazon.com
+      timeout: 10000
+  
+  # Required packages
+  packages:
+    - axios
+    - cheerio
+    - express
+    - cors
+    - helmet
+    - uuid
+    - dotenv
+    - rate-limiter-flexible
+
+deployment:
+  # Deployment strategy
+  strategy:
+    type: rolling
+    maxUnavailable: 1
+    maxSurge: 1
+  
+  # Rollback configuration
+  rollback:
+    enabled: true
+    automatic: true
+    onError: true
+  
+  # Pre-deployment checks
+  preDeployment:
+    - name: run-tests
+      command: npm test
+    
+    - name: lint-code
+      command: npm run lint
+  
+  # Post-deployment validation
+  postDeployment:
+    - name: health-check
+      endpoint: /health
+      expectedStatus: 200
+    
+    - name: smoke-test
+      endpoint: /api/info
+      expectedStatus: 200
